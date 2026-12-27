@@ -2,12 +2,15 @@ import { baseUrl } from "lib/utils";
 import { getStripe } from "lib/stripe";
 import { buildLineItems, buildShippingOptions, findTaxRateId } from "./checkout";
 import { findActiveAffiliate, findOrCreateCoupon, InvalidAffiliateCodeError } from "./affiliates";
+import { INTERNATIONAL_COUNTRIES } from "./countries";
 import { getClient } from "./payload";
+import { INTERNATIONAL } from "./provinces";
 
 export async function createCheckoutSession(cartId: string, province: string, affiliateCode?: string) {
   const payload = await getClient();
   const stripe = getStripe();
-  const taxRateId = await findTaxRateId(stripe, province);
+  const international = province === INTERNATIONAL.code;
+  const taxRateId = international ? undefined : await findTaxRateId(stripe, province);
   const cart = await payload.findByID({ collection: "carts", id: cartId, depth: 1 });
   const lineItems = buildLineItems(cart.lines ?? [], taxRateId);
   if (!lineItems.length) throw new Error("Cart is empty");
@@ -24,7 +27,7 @@ export async function createCheckoutSession(cartId: string, province: string, af
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     line_items: lineItems,
-    shipping_address_collection: { allowed_countries: ["CA"] },
+    shipping_address_collection: { allowed_countries: international ? INTERNATIONAL_COUNTRIES : ["CA"] },
     ...(shippingOptions.length ? { shipping_options: shippingOptions } : {}),
     ...(coupon ? { discounts: [{ coupon }] } : {}),
     metadata: {

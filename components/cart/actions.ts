@@ -121,7 +121,7 @@ export async function redirectToCheckout(
   formData: FormData
 ): Promise<string | null> {
   const province = findProvince(formData.get("province"));
-  if (!province) return "Select the province you are shipping to.";
+  if (!province) return "Select where you are shipping to.";
 
   const cartId = (await cookies()).get(CART_COOKIE)?.value;
   let url: string;

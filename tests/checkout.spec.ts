@@ -84,6 +84,23 @@ describe("createCheckoutSession", () => {
     expect(create.mock.calls[1]![0].line_items[0].tax_rates).toEqual(["txr_bc"]);
   });
 
+  it("takes foreign addresses without tax, and only Canadian ones when a province is chosen", async () => {
+    const payload = await getClient();
+    const created = await createProduct(5, 12000);
+    const cart = await payload.create({
+      collection: "carts",
+      data: { lines: [{ product: created.id, variantId: created.variants![0]!.id!, quantity: 1 }] },
+    });
+    create.mockClear();
+    await createCheckoutSession(cart.id, "INTL");
+    await createCheckoutSession(cart.id, "BC");
+    const [abroad, home] = create.mock.calls.map(([args]) => args);
+    expect(abroad.line_items[0].tax_rates).toBeUndefined();
+    expect(abroad.shipping_address_collection.allowed_countries).toContain("US");
+    expect(abroad.shipping_address_collection.allowed_countries).not.toContain("CA");
+    expect(home.shipping_address_collection.allowed_countries).toEqual(["CA"]);
+  });
+
   it("refuses to create a session when the province has no tax rate", async () => {
     create.mockClear();
     await expect(createCheckoutSession("any-cart", "ON")).rejects.toThrow(/No active Stripe tax rate for ON/);

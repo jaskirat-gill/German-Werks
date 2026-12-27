@@ -328,7 +328,7 @@ export interface Order {
   stripeSessionId: string;
   stripePaymentIntentId?: string | null;
   /**
-   * Province the customer picked; its tax rate was charged
+   * Province the customer picked; its tax rate was charged. INTL means outside Canada, no tax
    */
   taxProvince?: string | null;
   /**

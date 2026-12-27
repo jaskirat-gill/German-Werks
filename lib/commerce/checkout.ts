@@ -6,7 +6,7 @@ type CartLine = NonNullable<Cart["lines"]>[number];
 
 export function buildLineItems(
   lines: CartLine[],
-  taxRateId: string,
+  taxRateId: string | undefined,
 ): Stripe.Checkout.SessionCreateParams.LineItem[] {
   const items: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
 
@@ -36,7 +36,7 @@ export function buildLineItems(
           },
         },
       },
-      tax_rates: [taxRateId],
+      ...(taxRateId ? { tax_rates: [taxRateId] } : {}),
     });
   }
 

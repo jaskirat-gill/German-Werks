@@ -5,7 +5,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { ShoppingCartIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import LoadingDots from "components/loading-dots";
 import Price from "components/price";
-import { findProvince, PROVINCES } from "lib/commerce/provinces";
+import { findProvince, INTERNATIONAL, PROVINCES } from "lib/commerce/provinces";
 import { DEFAULT_OPTION } from "lib/constants";
 import { createUrl } from "lib/utils";
 import Image from "next/image";
@@ -210,7 +210,7 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                       <p>
                         Taxes
                         {province
-                          ? ` · ${province.displayName} ${province.percentage}%`
+                          ? province.percentage ? ` · ${province.displayName} ${province.percentage}%` : ` · ${province.displayName}`
                           : ""}
                       </p>
                       {province ? (
@@ -220,12 +220,12 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                           currencyCode={cart.cost.totalAmount.currencyCode}
                         />
                       ) : (
-                        <p className="text-right">Select your province</p>
+                        <p className="text-right">Select where you are shipping</p>
                       )}
                     </div>
                     <div className="mb-3 flex items-center justify-between border-b border-gw-charcoal pb-1 pt-1">
                       <p>Shipping</p>
-                      <p className="text-right">Free in Canada</p>
+                      <p className="text-right">Free worldwide</p>
                     </div>
                     <div className="mb-3 flex items-center justify-between border-b border-gw-charcoal pb-1 pt-1">
                       <p>Total</p>
@@ -255,14 +255,22 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                         className="w-full rounded-md border border-gw-charcoal bg-transparent p-2.5 text-gw-text"
                       >
                         <option value="" disabled>
-                          Select province
+                          Select province or outside Canada
                         </option>
                         {PROVINCES.map((p) => (
                           <option key={p.code} value={p.code} className="bg-black">
                             {p.name}
                           </option>
                         ))}
+                        <option value={INTERNATIONAL.code} className="bg-black">
+                          {INTERNATIONAL.name}
+                        </option>
                       </select>
+                      {provinceCode === INTERNATIONAL.code ? (
+                        <span className="mt-1 block text-xs">
+                          Your country may charge import duty and taxes on delivery. These are not included.
+                        </span>
+                      ) : null}
                     </label>
                     <label className="mb-3 block text-sm text-gw-muted">
                       <span className="mb-1 block">Discount code (optional)</span>

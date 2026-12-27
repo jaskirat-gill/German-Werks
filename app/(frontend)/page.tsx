@@ -7,7 +7,7 @@ import { getProductCounts } from "lib/commerce";
 
 export const metadata = {
   description:
-    "Aftermarket exhausts and performance parts for Mercedes-AMG, BMW, Audi, Porsche and McLaren. Based in Greater Vancouver, BC, with free shipping in Canada.",
+    "Aftermarket exhausts and performance parts for Mercedes-AMG, BMW, Audi, Porsche and McLaren. Based in Greater Vancouver, BC, with free shipping worldwide.",
   openGraph: {
     type: "website",
   },

@@ -33,7 +33,7 @@ export const metadata = {
     default: SITE_NAME!,
     template: `%s | ${SITE_NAME}`,
   },
-  description: 'Aftermarket exhausts and performance parts for Mercedes-AMG, BMW, Audi, Porsche and McLaren. Based in Greater Vancouver, BC, with free shipping in Canada.',
+  description: 'Aftermarket exhausts and performance parts for Mercedes-AMG, BMW, Audi, Porsche and McLaren. Based in Greater Vancouver, BC, with free shipping worldwide.',
   robots: {
     follow: true,
     index: true,

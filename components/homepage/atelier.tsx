@@ -422,7 +422,7 @@ export function Atelier({ productCount }: { productCount: number }) {
             },
             {
               title: 'Shipping & Support',
-              text: <ByRegion canada="A Canadian company based in Surrey, BC. Free shipping across Canada. Questions? Call +1 778 680 2650 or email germanwerks604@gmail.com." elsewhere="Questions about a part or your order? Call +1 778 680 2650 or email germanwerks604@gmail.com." />,
+              text: <ByRegion canada="A Canadian company based in Surrey, BC. Free worldwide shipping. Questions? Call +1 778 680 2650 or email germanwerks604@gmail.com." elsewhere="Free worldwide shipping. Questions about a part or your order? Call +1 778 680 2650 or email germanwerks604@gmail.com." />,
             },
           ].map((col) => (
             <div

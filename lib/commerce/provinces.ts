@@ -3,7 +3,7 @@ export type Province = {
   name: string;
   percentage: number;
   displayName: string;
-  taxType: "gst" | "hst" | "sales_tax";
+  taxType?: "gst" | "hst" | "sales_tax";
 };
 
 export const PROVINCES: Province[] = [
@@ -22,5 +22,13 @@ export const PROVINCES: Province[] = [
   { code: "YT", name: "Yukon", percentage: 5, displayName: "GST", taxType: "gst" },
 ];
 
+/** Shipping abroad: an export, so no Canadian sales tax. */
+export const INTERNATIONAL: Province = {
+  code: "INTL",
+  name: "Outside Canada",
+  percentage: 0,
+  displayName: "No Canadian tax",
+};
+
 export const findProvince = (code: unknown) =>
-  PROVINCES.find((province) => province.code === code);
+  [...PROVINCES, INTERNATIONAL].find((province) => province.code === code);

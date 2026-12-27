@@ -139,7 +139,7 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
                 }}
               >
                 <ByRegion canada={<span>🍁 Proudly Canadian</span>} elsewhere={<span>German Werks</span>} />
-                <ByRegion canada={<span>Free shipping in Canada</span>} />
+                <span>Free worldwide shipping</span>
               </div>
             </Dialog.Panel>
           </Transition.Child>

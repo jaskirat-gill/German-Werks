@@ -37,7 +37,7 @@ export const Orders: CollectionConfig = {
   fields: [
     { name: "stripeSessionId", type: "text", required: true, unique: true, index: true, admin: { readOnly: true } },
     { name: "stripePaymentIntentId", type: "text", admin: { readOnly: true } },
-    { name: "taxProvince", type: "text", admin: { readOnly: true, description: "Province the customer picked; its tax rate was charged" } },
+    { name: "taxProvince", type: "text", admin: { readOnly: true, description: "Province the customer picked; its tax rate was charged. INTL means outside Canada, no tax" } },
     {
       name: "taxMismatch",
       type: "checkbox",

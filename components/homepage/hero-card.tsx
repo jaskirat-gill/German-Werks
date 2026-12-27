@@ -115,7 +115,7 @@ function SpecPlate({
           </div>
           <div className="flex flex-col gap-0.5">
             <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Shipping</span>
-            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}><ByRegion canada="Free in Canada" elsewhere="Canada only" /></strong>
+            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Free worldwide</strong>
           </div>
         </div>
         <div className="relative z-[2] flex items-center justify-between border-t pt-2.5" style={{ borderColor: 'rgba(10,10,9,0.22)', fontSize: '8.5px', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
@@ -192,13 +192,13 @@ export function HeroCard() {
             <span style={{ opacity: 0.6 }}>Downpipes · Catbacks · Headers</span>
             <span className="inline-flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full animate-[pulse-dot_1.6s_infinite]" style={{ background: 'var(--color-gw-accent)' }} />
-              <ByRegion canada="🍁 Proudly Canadian · Free shipping" elsewhere="Performance parts" />
+              <ByRegion canada="🍁 Proudly Canadian · Free shipping" elsewhere="Free worldwide shipping" />
             </span>
           </div>
 
           {/* Mobile top line */}
           <div className="flex items-center justify-center sm:hidden" style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--color-gw-ink)', opacity: 0.6 }}>
-            <ByRegion canada="🍁 Proudly Canadian · Free shipping" elsewhere="Downpipes · Catbacks · Headers" />
+            <ByRegion canada="🍁 Proudly Canadian · Free shipping" elsewhere="Free worldwide shipping" />
           </div>
 
           {/* Middle - Title + Cert plate */}

@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 import { getStripe } from "lib/stripe";
 import { commissionCents } from "./affiliates";
 import { getClient } from "./payload";
+import { INTERNATIONAL } from "./provinces";
 import { sendOrderPlacedEmails } from "./order-emails";
 
 type Deps = { stripe?: Pick<Stripe, "checkout">; payload?: Payload };
@@ -119,7 +120,7 @@ export async function fulfilCheckoutSession(
             }
           : {}),
         taxProvince,
-        taxMismatch: Boolean(taxProvince && address?.state && address.state !== taxProvince),
+        taxMismatch: Boolean(taxProvince && taxProvince !== INTERNATIONAL.code && address?.state && address.state !== taxProvince),
       },
     });
   } catch (error) {
