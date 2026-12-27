@@ -10,8 +10,7 @@ import { DEFAULT_OPTION } from "lib/constants";
 import { createUrl } from "lib/utils";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useActionState, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { Fragment, startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { createCartAndSetCookie, redirectToCheckout } from "./actions";
 import { useCart } from "./cart-context";
 import { DeleteItemButton } from "./delete-item-button";
@@ -24,7 +23,7 @@ type MerchandiseSearchParams = {
 
 export default function CartModal({ affiliateCode = "" }: { affiliateCode?: string }) {
   const { cart, updateCartItem } = useCart();
-  const [checkoutError, checkoutAction] = useActionState(
+  const [checkoutError, checkoutAction, checkoutPending] = useActionState(
     redirectToCheckout,
     null,
   );
@@ -237,7 +236,15 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                       />
                     </div>
                   </div>
-                  <form action={checkoutAction}>
+                  {/* Submitted by hand: React resets a form after its action, which would switch the
+                      province back while the totals still show the chosen one. */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const data = new FormData(e.currentTarget);
+                      startTransition(() => checkoutAction(data));
+                    }}
+                  >
                     <label className="mb-3 block text-sm text-gw-muted">
                       <span className="mb-1 block">Shipping to</span>
                       <select
@@ -272,7 +279,7 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                       Made to order, usually delivered in 2 to 4 weeks. All sales final. Warranty against manufacturer defects.{" "}
                       <a href="/shipping-returns" className="underline">Read the policy</a>
                     </p>
-                    <CheckoutButton />
+                    <CheckoutButton pending={checkoutPending} />
                     {checkoutError ? (
                       <p className="mt-2 text-center text-sm text-red-400">
                         {checkoutError}
@@ -302,9 +309,7 @@ function CloseCart({ className }: { className?: string }) {
   );
 }
 
-function CheckoutButton() {
-  const { pending } = useFormStatus();
-
+function CheckoutButton({ pending }: { pending: boolean }) {
   return (
     <button
       className="block w-full rounded-full bg-gw-accent p-3 text-center text-sm font-medium text-white opacity-90 hover:opacity-100"
