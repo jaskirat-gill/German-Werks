@@ -23,6 +23,14 @@ const nextConfig = {
         : []),
     ],
   },
+  // Product links that were renamed after going live.
+  redirects: async () => [
+    {
+      source: "/product/gls63s-amg-2019-3-inch-catless-downpipes-4-0l-m177-2",
+      destination: "/product/gls63-amg-2021-2026-3-inch-downpipes-4-0l-m177-2",
+      permanent: true,
+    },
+  ],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       ".cjs": [".cts", ".cjs"],
