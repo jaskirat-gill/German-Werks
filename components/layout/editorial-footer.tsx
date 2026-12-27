@@ -75,6 +75,7 @@ export function EditorialFooter() {
         <div>
           <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 500, opacity: 0.55, marginBottom: 16 }}>Contact</h4>
           <ul className="flex flex-col gap-2.5" style={{ fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em' }}>
+            <li><a href="tel:+17786802650" className="transition-opacity hover:opacity-60">+1 778 680 2650</a></li>
             <li><a href="mailto:germanwerks604@gmail.com" className="transition-opacity hover:opacity-60">germanwerks604@gmail.com</a></li>
           </ul>
         </div>
