@@ -40,7 +40,8 @@ export async function sendOrderPlacedEmails(payload: Payload, order: Order) {
     await payload.sendEmail({
       to: settings.contactEmail,
       subject: `New order ${ref} - ${money(order, order.totalCents)}`,
-      html: `<p>${escapeHtml(order.name ?? "")} &lt;${escapeHtml(order.email)}&gt;</p>
+      html: `<p>${escapeHtml(order.name ?? "")} &lt;${escapeHtml(order.email)}&gt;${order.phone ? `<br>${escapeHtml(order.phone)}` : ""}</p>
+<p><strong>VIN:</strong> ${order.vin ? escapeHtml(order.vin) : "not given. Ask the customer before ordering the part."}</p>
 <p>${[address?.line1, address?.line2, address?.city, address?.province, address?.postalCode, address?.country].filter(Boolean).map((part) => escapeHtml(part!)).join(", ")}</p>${summaryHtml(order)}`,
     });
   }

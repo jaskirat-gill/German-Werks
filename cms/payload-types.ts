@@ -337,6 +337,11 @@ export interface Order {
   taxMismatch?: boolean | null;
   email: string;
   name?: string | null;
+  phone?: string | null;
+  /**
+   * Confirm fitment before ordering the part. If empty, ask the customer and add it here.
+   */
+  vin?: string | null;
   shippingAddress?: {
     line1?: string | null;
     line2?: string | null;
@@ -395,7 +400,7 @@ export interface Affiliate {
    */
   discountPercent: number;
   /**
-   * The affiliate's share of the discounted parts total, before tax and shipping.
+   * The affiliate's share of the full parts total, before the customer discount, tax and shipping.
    */
   commissionPercent: number;
   /**
@@ -667,6 +672,8 @@ export interface OrdersSelect<T extends boolean = true> {
   taxMismatch?: T;
   email?: T;
   name?: T;
+  phone?: T;
+  vin?: T;
   shippingAddress?:
     | T
     | {

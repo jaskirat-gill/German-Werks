@@ -62,6 +62,26 @@ describe("fulfilCheckoutSession", () => {
     expect(after.variants![0]!.stock).toBe(3);
   });
 
+  it("records the phone number and VIN, and tells the store when the VIN is missing", async () => {
+    await payload.updateGlobal({ slug: "site-settings", data: { contactEmail: "store@example.com" } });
+    const sendEmail = vi.spyOn(payload, "sendEmail").mockResolvedValue(undefined);
+    const storeEmail = () => sendEmail.mock.calls.map(([mail]) => mail).findLast((mail) => mail.to === "store@example.com")?.html;
+
+    const { retrieve, stripe } = await setup("cs_test_vin");
+    const session = await retrieve();
+    session.customer_details.phone = "+16045550100";
+    session.custom_fields = [{ key: "vin", type: "text", text: { value: "wba13bk04mcg00000" } }];
+    const order = (await fulfilCheckoutSession("cs_test_vin", { stripe }))!.order;
+    expect(order).toMatchObject({ phone: "+16045550100", vin: "WBA13BK04MCG00000" });
+    expect(storeEmail()).toContain("WBA13BK04MCG00000");
+    expect(storeEmail()).toContain("+16045550100");
+
+    const without = await setup("cs_test_no_vin");
+    expect((await fulfilCheckoutSession("cs_test_no_vin", { stripe: without.stripe }))!.order.vin).toBeFalsy();
+    expect(storeEmail()).toContain("not given");
+    sendEmail.mockRestore();
+  });
+
   it("does nothing for an unpaid session", async () => {
     const { retrieve, stripe } = await setup("cs_test_unpaid");
     retrieve.mockResolvedValue({ id: "cs_test_unpaid", payment_status: "unpaid" });

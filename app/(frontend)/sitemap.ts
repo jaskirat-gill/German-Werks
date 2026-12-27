@@ -1,4 +1,4 @@
-import { getCollections, getPages, getProducts } from "lib/commerce";
+import { getCollections, getPages, getProductCounts, getProducts } from "lib/commerce";
 import { baseUrl } from "lib/utils";
 import { MetadataRoute } from "next";
 
@@ -15,11 +15,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date().toISOString(),
   }));
 
-  const collectionsPromise = getCollections().then((collections) =>
-    collections.map((collection) => ({
-      url: `${baseUrl}${collection.path}`,
-      lastModified: collection.updatedAt,
-    })),
+  // Empty "coming soon" categories stay out until they have products.
+  const collectionsPromise = Promise.all([getCollections(), getProductCounts()]).then(([collections, { byCollection }]) =>
+    collections
+      .filter(({ handle }) => !handle || byCollection[handle])
+      .map((collection) => ({
+        url: `${baseUrl}${collection.path}`,
+        lastModified: collection.updatedAt,
+      })),
   );
 
   const productsPromise = getProducts({}).then((products) =>

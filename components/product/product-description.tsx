@@ -1,6 +1,6 @@
 import { AddToCart } from 'components/cart/add-to-cart';
 import { SelectedPrice } from 'components/product/selected-price';
-import { ChargedInCad } from 'components/region/region-provider';
+import { ByRegion, ChargedInCad } from 'components/region/region-provider';
 import Prose from 'components/prose';
 import Link from 'next/link';
 import type { Product } from 'lib/commerce/types';
@@ -34,6 +34,14 @@ export function ProductDescription({ product }: { product: Product }) {
         <ChargedInCad />
       </div>
 
+      <ByRegion
+        canada={
+          <p className="-mt-2 text-sm" style={{ opacity: 0.85 }}>
+            Or pay over time with <strong>Affirm</strong> or <strong>Klarna</strong>. Choose it at checkout, subject to approval.
+          </p>
+        }
+      />
+
       <div className="mt-2">
         <VariantSelector options={product.options} variants={product.variants} />
       </div>
@@ -41,7 +49,7 @@ export function ProductDescription({ product }: { product: Product }) {
       <AddToCart product={product} />
 
       <p style={{ fontFamily: 'var(--font-mono)', fontSize: 12, lineHeight: 1.7, opacity: 0.75 }}>
-        Made to order. Delivery usually takes 2 to 4 weeks. Warranty against manufacturer defects. All sales final.{' '}
+        Free worldwide shipping. Made to order, usually delivered in 2 to 4 weeks. Warranty against manufacturer defects. All sales final.{' '}
         <Link href="/shipping-returns" className="underline">
           Shipping, returns &amp; warranty
         </Link>

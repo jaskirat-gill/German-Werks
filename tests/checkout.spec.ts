@@ -99,6 +99,8 @@ describe("createCheckoutSession", () => {
     expect(abroad.shipping_address_collection.allowed_countries).toContain("US");
     expect(abroad.shipping_address_collection.allowed_countries).not.toContain("CA");
     expect(home.shipping_address_collection.allowed_countries).toEqual(["CA"]);
+    expect(home.phone_number_collection).toEqual({ enabled: true });
+    expect(home.custom_fields[0]).toMatchObject({ key: "vin", optional: true });
   });
 
   it("refuses to create a session when the province has no tax rate", async () => {

@@ -46,6 +46,14 @@ export const Orders: CollectionConfig = {
     },
     { name: "email", type: "email", required: true, admin: { readOnly: true } },
     { name: "name", type: "text", admin: { readOnly: true } },
+    { name: "phone", type: "text", admin: { readOnly: true } },
+    {
+      name: "vin",
+      label: "VIN",
+      type: "text",
+      maxLength: 17,
+      admin: { description: "Confirm fitment before ordering the part. If empty, ask the customer and add it here." },
+    },
     {
       name: "shippingAddress",
       type: "group",

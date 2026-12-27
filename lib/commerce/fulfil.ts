@@ -91,6 +91,8 @@ export async function fulfilCheckoutSession(
         stripeSessionId: session.id,
         stripePaymentIntentId: typeof paymentIntent === "string" ? paymentIntent : paymentIntent?.id,
         email: session.customer_details?.email ?? "",
+        phone: session.customer_details?.phone ?? undefined,
+        vin: session.custom_fields?.find((field) => field.key === "vin")?.text?.value?.toUpperCase(),
         name: shipping?.name ?? session.customer_details?.name ?? "",
         shippingAddress: {
           line1: address?.line1,

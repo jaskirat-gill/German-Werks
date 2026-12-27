@@ -28,6 +28,16 @@ export async function createCheckoutSession(cartId: string, province: string, af
     mode: "payment",
     line_items: lineItems,
     shipping_address_collection: { allowed_countries: international ? INTERNATIONAL_COUNTRIES : ["CA"] },
+    phone_number_collection: { enabled: true },
+    custom_fields: [
+      {
+        key: "vin",
+        type: "text",
+        label: { type: "custom", custom: "VIN (17 characters), to confirm fitment" },
+        text: { minimum_length: 17, maximum_length: 17 },
+        optional: true,
+      },
+    ],
     ...(shippingOptions.length ? { shipping_options: shippingOptions } : {}),
     ...(coupon ? { discounts: [{ coupon }] } : {}),
     metadata: {
