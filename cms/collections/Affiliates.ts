@@ -41,7 +41,7 @@ export const Affiliates: CollectionConfig = {
       required: true,
       min: 0,
       max: 50,
-      admin: { description: "The affiliate's share of the discounted parts total, before tax and shipping." },
+      admin: { description: "The affiliate's share of the full parts total, before the customer discount, tax and shipping." },
     },
     { name: "active", type: "checkbox", defaultValue: true, admin: { description: "Untick to stop the code working." } },
     { name: "notes", type: "textarea" },

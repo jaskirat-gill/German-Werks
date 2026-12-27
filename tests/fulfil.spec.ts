@@ -76,7 +76,7 @@ describe("fulfilCheckoutSession", () => {
     expect(result?.order.taxMismatch).toBe(true);
   });
 
-  it("records the affiliate and the commission owed on the discounted parts total", async () => {
+  it("records the affiliate and the commission owed on the full parts total", async () => {
     const affiliate = await payload.create({
       collection: "affiliates",
       data: { name: "Sam", code: "SAM10", discountPercent: 10, commissionPercent: 5, active: true },
@@ -88,6 +88,6 @@ describe("fulfilCheckoutSession", () => {
     retrieve.mockResolvedValue(session);
 
     const order = (await fulfilCheckoutSession("cs_test_affiliate", { stripe }))!.order;
-    expect(order).toMatchObject({ affiliateCode: "SAM10", discountCents: 2400, commissionCents: 1080, commissionPaid: false });
+    expect(order).toMatchObject({ affiliateCode: "SAM10", discountCents: 2400, commissionCents: 1200, commissionPaid: false });
   });
 });

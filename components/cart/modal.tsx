@@ -11,7 +11,7 @@ import { createUrl } from "lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, startTransition, useActionState, useEffect, useRef, useState } from "react";
-import { createCartAndSetCookie, redirectToCheckout } from "./actions";
+import { createCartAndSetCookie, getDiscountPercent, redirectToCheckout } from "./actions";
 import { useCart } from "./cart-context";
 import { DeleteItemButton } from "./delete-item-button";
 import { EditItemQuantityButton } from "./edit-item-quantity-button";
@@ -31,10 +31,40 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
   const [provinceCode, setProvinceCode] = useState("");
   const province = findProvince(provinceCode);
   const subtotal = Number(cart?.cost.totalAmount.amount ?? 0);
-  const tax = province ? Math.round(subtotal * province.percentage) / 100 : 0;
+  const [code, setCode] = useState(affiliateCode);
+  const [discountPercent, setDiscountPercent] = useState<number | null>(null);
+  const [codeStatus, setCodeStatus] = useState<"idle" | "checking" | "invalid" | "failed">("idle");
+  const codeRef = useRef(affiliateCode);
+  const discount = Math.round(subtotal * (discountPercent ?? 0)) / 100;
+  const tax = province ? Math.round((subtotal - discount) * province.percentage) / 100 : 0;
   const quantityRef = useRef(cart?.totalQuantity);
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
+
+  const changeCode = (value: string) => {
+    codeRef.current = value;
+    setCode(value);
+    setDiscountPercent(null);
+    setCodeStatus("idle");
+  };
+
+  const applyCode = async () => {
+    const value = codeRef.current;
+    if (!value.trim()) return;
+    setCodeStatus("checking");
+    try {
+      const percent = await getDiscountPercent(value);
+      if (codeRef.current !== value) return;
+      setDiscountPercent(percent);
+      setCodeStatus(percent === null ? "invalid" : "idle");
+    } catch {
+      if (codeRef.current === value) setCodeStatus("failed");
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && affiliateCode && codeRef.current === affiliateCode) applyCode();
+  }, [isOpen, affiliateCode]);
 
   useEffect(() => {
     if (!cart) {
@@ -206,6 +236,16 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                       })}
                   </ul>
                   <div className="py-4 text-sm text-gw-muted">
+                    {discount ? (
+                      <div className="mb-3 flex items-center justify-between border-b border-gw-charcoal pb-1">
+                        <p>Discount · {discountPercent}% off</p>
+                        <Price
+                          className="text-right text-base text-gw-text"
+                          amount={(-discount).toFixed(2)}
+                          currencyCode={cart.cost.totalAmount.currencyCode}
+                        />
+                      </div>
+                    ) : null}
                     <div className="mb-3 flex items-center justify-between border-b border-gw-charcoal pb-1">
                       <p>
                         Taxes
@@ -231,7 +271,7 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                       <p>Total</p>
                       <Price
                         className="text-right text-base text-gw-text"
-                        amount={(subtotal + tax).toFixed(2)}
+                        amount={(subtotal - discount + tax).toFixed(2)}
                         currencyCode={cart.cost.totalAmount.currencyCode}
                       />
                     </div>
@@ -272,17 +312,43 @@ export default function CartModal({ affiliateCode = "" }: { affiliateCode?: stri
                         </span>
                       ) : null}
                     </label>
-                    <label className="mb-3 block text-sm text-gw-muted">
-                      <span className="mb-1 block">Discount code (optional)</span>
-                      <input
-                        name="code"
-                        defaultValue={affiliateCode}
-                        autoComplete="off"
-                        maxLength={30}
-                        className="w-full rounded-md border border-gw-charcoal bg-transparent p-2.5 uppercase text-gw-text"
-                      />
-                      <span className="mt-1 block text-xs">Discounts are taken off at checkout.</span>
-                    </label>
+                    <div className="mb-3 text-sm text-gw-muted">
+                      <label htmlFor="discount-code" className="mb-1 block">Discount code (optional)</label>
+                      <div className="flex gap-2">
+                        <input
+                          id="discount-code"
+                          name="code"
+                          value={code}
+                          onChange={(e) => changeCode(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Enter") return;
+                            e.preventDefault();
+                            applyCode();
+                          }}
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          maxLength={30}
+                          className="w-full min-w-0 rounded-md border border-gw-charcoal bg-transparent p-2.5 uppercase text-gw-text"
+                        />
+                        <button
+                          type="button"
+                          onClick={applyCode}
+                          disabled={!code.trim() || codeStatus === "checking"}
+                          className="rounded-md border border-gw-charcoal px-4 text-gw-text disabled:opacity-50"
+                        >
+                          {codeStatus === "checking" ? "Checking" : "Apply"}
+                        </button>
+                      </div>
+                      <p role="status" className="mt-1 text-xs">
+                        {codeStatus === "invalid" ? (
+                          <span className="text-red-400">That code is not valid.</span>
+                        ) : codeStatus === "failed" ? (
+                          <span className="text-red-400">We could not check that code. Please try again.</span>
+                        ) : discountPercent !== null ? (
+                          <span className="text-gw-text">Code applied{discountPercent ? `: ${discountPercent}% off` : ""}.</span>
+                        ) : null}
+                      </p>
+                    </div>
                     <p className="mb-3 text-xs text-gw-muted">
                       Made to order, usually delivered in 2 to 4 weeks. All sales final. Warranty against manufacturer defects.{" "}
                       <a href="/shipping-returns" className="underline">Read the policy</a>

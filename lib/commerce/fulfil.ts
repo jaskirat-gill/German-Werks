@@ -114,7 +114,6 @@ export async function fulfilCheckoutSession(
               affiliateCode: session.metadata?.affiliateCode,
               commissionCents: commissionCents(
                 session.amount_subtotal ?? 0,
-                discountCents,
                 Number(session.metadata?.commissionPercent) || 0,
               ),
             }

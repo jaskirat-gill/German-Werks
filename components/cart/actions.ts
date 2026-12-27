@@ -9,7 +9,7 @@ import {
 } from "lib/commerce";
 import { createCheckoutSession } from "lib/commerce/create-session";
 import { normalizeAffiliateCode } from "lib/commerce/affiliate-code";
-import { InvalidAffiliateCodeError } from "lib/commerce/affiliates";
+import { findActiveAffiliate, InvalidAffiliateCodeError } from "lib/commerce/affiliates";
 import { findProvince } from "lib/commerce/provinces";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -140,6 +140,12 @@ export async function redirectToCheckout(
   }
 
   redirect(url);
+}
+
+/** The customer's discount for a code, or null when the code is not valid. */
+export async function getDiscountPercent(code: string): Promise<number | null> {
+  const affiliate = await findActiveAffiliate(code);
+  return affiliate ? (affiliate.discountPercent ?? 0) : null;
 }
 
 export async function clearCartCookie() {

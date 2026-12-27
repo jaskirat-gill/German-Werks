@@ -30,6 +30,6 @@ export async function findOrCreateCoupon(stripe: Pick<Stripe, "coupons">, percen
   return id;
 }
 
-/** Commission is owed on the parts total after the customer's discount, before tax and shipping. */
-export const commissionCents = (subtotalCents: number, discountCents: number, percent: number) =>
-  Math.round((Math.max(0, subtotalCents - discountCents) * percent) / 100);
+/** Commission is owed on the full parts total, before the customer's discount, tax and shipping. */
+export const commissionCents = (subtotalCents: number, percent: number) =>
+  Math.round((subtotalCents * percent) / 100);
