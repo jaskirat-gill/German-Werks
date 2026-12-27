@@ -2,6 +2,7 @@ import type { Order } from "cms/payload-types";
 import type { Payload } from "payload";
 import type Stripe from "stripe";
 import { getStripe } from "lib/stripe";
+import { commissionCents } from "./affiliates";
 import { getClient } from "./payload";
 import { sendOrderPlacedEmails } from "./order-emails";
 
@@ -62,6 +63,8 @@ export async function fulfilCheckoutSession(
   const shipping = session.collected_information?.shipping_details;
   const address = shipping?.address;
   const paymentIntent = session.payment_intent;
+  const discountCents = session.total_details?.amount_discount ?? 0;
+  const affiliateId = session.metadata?.affiliateId;
   const taxProvince = session.metadata?.province ?? "";
 
   const lines = (session.line_items?.data ?? []).map((item) => {
@@ -98,11 +101,23 @@ export async function fulfilCheckoutSession(
         },
         lines: lines.map(({ productId, variantId, ...line }) => line),
         subtotalCents: session.amount_subtotal ?? 0,
+        discountCents,
         shippingCents: session.total_details?.amount_shipping ?? 0,
         taxCents: session.total_details?.amount_tax ?? 0,
         totalCents: session.amount_total ?? 0,
         currency: session.currency ?? "cad",
         status: "paid",
+        ...(affiliateId
+          ? {
+              affiliate: affiliateId,
+              affiliateCode: session.metadata?.affiliateCode,
+              commissionCents: commissionCents(
+                session.amount_subtotal ?? 0,
+                discountCents,
+                Number(session.metadata?.commissionPercent) || 0,
+              ),
+            }
+          : {}),
         taxProvince,
         taxMismatch: Boolean(taxProvince && address?.state && address.state !== taxProvince),
       },

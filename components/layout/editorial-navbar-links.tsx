@@ -10,7 +10,7 @@ export function EditorialNavbarLinks({ menu }: { menu: Menu[] }) {
   const pathname = usePathname();
 
   const items: Item[] = [
-    { title: 'Index', path: '/' },
+    { title: 'Home', path: '/' },
     ...menu,
     { title: 'Catalog', path: '/search' },
   ];

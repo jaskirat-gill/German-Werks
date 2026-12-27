@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useScroll, useTransform, motion, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import { GWCrest } from 'components/layout/gw-crest';
+import { ByRegion } from 'components/region/region-provider';
+import { countLabel } from './category-list';
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
@@ -128,9 +130,9 @@ function WireframeCar({ progress = 0 }: { progress: number }) {
       <g fontFamily="var(--font-mono)" fontSize="10" letterSpacing="2" fill="#efeae2" opacity={labels}>
         <text x="272" y="430" textAnchor="middle">F-AXLE</text>
         <text x="922" y="430" textAnchor="middle">R-AXLE</text>
-        <text x="600" y="434" textAnchor="middle">WHEELBASE  ·  2850mm</text>
-        <text x="440" y="156" textAnchor="end">FR-LIP  /  WW-118 →</text>
-        <text x="1110" y="140">← DUCKTAIL  /  WW-204</text>
+        <text x="600" y="434" textAnchor="middle">WHEELBASE</text>
+        <text x="440" y="156" textAnchor="end">HOOD →</text>
+        <text x="1110" y="140">← TRUNK LIP</text>
         <text x="1196" y="356">DIFFUSER →</text>
         <text x="48" y="356" textAnchor="end">← SPLITTER</text>
       </g>
@@ -144,7 +146,7 @@ function WireframeCar({ progress = 0 }: { progress: number }) {
   );
 }
 
-export function Atelier() {
+export function Atelier({ productCount }: { productCount: number }) {
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -155,7 +157,8 @@ export function Atelier() {
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    setProgress(latest);
+    // Whole steps only, so phones do not redraw the car more often than needed.
+    setProgress(Math.round(latest * 200) / 200);
   });
 
   const carTranslateY = useTransform(scrollYProgress, [0, 1], [0, -60]);
@@ -184,9 +187,9 @@ export function Atelier() {
   const effectiveSeen = prefersReducedMotion ? true : seen;
 
   const text =
-    "We don't decorate cars. We finish what the factory began. Pre-preg carbon, forged aluminium, OEM+ fitment, and the patience to wait until it's right.";
+    "You put in the years. The car in the garage is the reward. We supply the exhaust parts that let it sound and pull the way it should.";
   const words = text.split(' ');
-  const accentWords = new Set(['finish', 'factory', 'right.', 'patience']);
+  const accentWords = new Set(['years.', 'reward.', 'sound', 'pull']);
 
   return (
     <section
@@ -218,14 +221,9 @@ export function Atelier() {
         {/* Head */}
         <div className="grid items-end gap-6 border-b pb-8 sm:gap-0 sm:pb-10" style={{ gridTemplateColumns: '1fr auto', borderColor: 'rgba(239, 234, 226, 0.14)' }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
-            <span style={{ opacity: 0.6 }}>Index — 03</span>
-            <strong className="mt-1.5 block text-[13px] font-medium" style={{ color: 'var(--color-gw-bone)' }}>
-              The Atelier
+                        <strong className="mt-1.5 block text-[13px] font-medium" style={{ color: 'var(--color-gw-bone)' }}>
+              Our Approach
             </strong>
-          </div>
-          <div className="hidden gap-10 sm:flex" style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-            <span>Tech. drawing · E63 ref</span>
-            <span style={{ opacity: 0.55 }}>{String(Math.round(progress * 100)).padStart(3, '0')} · reveal</span>
           </div>
         </div>
 
@@ -248,7 +246,7 @@ export function Atelier() {
                 transition: 'transform 1s cubic-bezier(.18,.7,.2,1)',
               }}
             >
-              By <em style={{ fontStyle: 'italic', color: 'var(--color-gw-accent)' }}>enthusiasts</em>,
+              The reward
             </span>
           </span>
           <span className="block overflow-hidden pb-[0.04em]">
@@ -260,7 +258,7 @@ export function Atelier() {
                 transitionDelay: '0.12s',
               }}
             >
-              for <em style={{ fontStyle: 'italic', color: 'var(--color-gw-accent)' }}>enthusiasts.</em>
+              for <em style={{ fontStyle: 'italic', color: 'var(--color-gw-accent)' }}>the work.</em>
             </span>
           </span>
         </h2>
@@ -347,7 +345,7 @@ export function Atelier() {
                   opacity: 0.7,
                 }}
               >
-                Index · 147 pieces
+                {countLabel(productCount)}
               </span>
 
               {/* Big serif text */}
@@ -396,6 +394,18 @@ export function Atelier() {
           </motion.div>
         </motion.div>
 
+        {/* Phone version of the floating button */}
+        <Link
+          href="/search"
+          className="mb-14 flex items-center justify-between rounded-[14px] px-6 py-5 md:hidden"
+          style={{ background: 'var(--color-gw-accent)', color: 'var(--color-gw-bone)' }}
+        >
+          <span style={{ fontFamily: 'var(--font-serif)', fontSize: 34, fontStyle: 'italic', lineHeight: 1 }}>Shop Now.</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+            {countLabel(productCount)} →
+          </span>
+        </Link>
+
         {/* Footer columns */}
         <div
           className="grid grid-cols-1 gap-9 border-t pt-10 md:grid-cols-3"
@@ -403,16 +413,16 @@ export function Atelier() {
         >
           {[
             {
-              title: 'Provenance',
-              text: 'Materials sourced from Bavaria, Baden-Württemberg and our Vancouver compound. Every kit numbered and certified.',
+              title: 'Range',
+              text: 'Exhaust parts for Mercedes-AMG, BMW, Audi, Porsche, McLaren and Infiniti. Made overseas and shipped to you.',
             },
             {
               title: 'Fitment',
-              text: 'OEM-grade tolerances on every panel. 24-month warranty. Installer-network coverage Toronto to Tofino.',
+              text: 'Every part is listed by chassis and engine. Not sure? Send us your VIN and we will confirm fitment before you order.',
             },
             {
-              title: 'Heritage',
-              text: 'Founded by enthusiasts in 2023. Operated by enthusiasts since. Built for the obsession we share.',
+              title: 'Shipping & Support',
+              text: <ByRegion canada="A Canadian company based in Surrey, BC. Free shipping across Canada. Questions? Email germanwerks604@gmail.com." elsewhere="Questions about a part or your order? Email germanwerks604@gmail.com." />,
             },
           ].map((col) => (
             <div

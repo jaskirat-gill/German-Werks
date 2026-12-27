@@ -3,25 +3,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product } from 'lib/commerce/types';
-import Price from 'components/price';
-
-function volNumberFor(product: Product): string | null {
-  const map: Record<string, string> = {
-    'body-aero': 'Vol. 01',
-    'carbon-fibre': 'Vol. 02',
-    'performance': 'Vol. 03',
-  };
-  const tags: string[] = (product as { tags?: string[] }).tags ?? [];
-  for (const tag of tags) {
-    const slug = tag.toLowerCase().replace(/\s+/g, '-');
-    if (map[slug]) return map[slug];
-  }
-  return null;
-}
+import { ProductPrice } from 'components/product/product-price';
+import { getDisplayPrice } from 'lib/commerce/display-price';
 
 export function ProductTile({ product }: { product: Product }) {
-  const vol = volNumberFor(product);
-
   return (
     <Link
       href={`/product/${product.handle}`}
@@ -64,21 +49,7 @@ export function ProductTile({ product }: { product: Product }) {
 
       {/* Top row */}
       <div className="absolute inset-x-0 top-0 z-[2] flex items-start justify-between p-4">
-        {vol ? (
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 10,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              opacity: 0.85,
-            }}
-          >
-            {vol}
-          </span>
-        ) : (
-          <span />
-        )}
+        <span />
         {product.availableForSale ? (
           <span
             className="rounded-full border px-2.5 py-1"
@@ -90,7 +61,7 @@ export function ProductTile({ product }: { product: Product }) {
               borderColor: 'rgba(255,255,255,0.45)',
             }}
           >
-            In stock
+            Made to order
           </span>
         ) : null}
       </div>
@@ -98,10 +69,10 @@ export function ProductTile({ product }: { product: Product }) {
       {/* Bottom content */}
       <div className="absolute inset-x-0 bottom-0 z-[2] flex flex-col gap-2 p-4">
         <h3
-          className="line-clamp-1"
+          className="line-clamp-3 sm:line-clamp-2"
           style={{
             fontFamily: 'var(--font-serif)',
-            fontSize: 'clamp(18px, 2vw, 22px)',
+            fontSize: 'clamp(16px, 2vw, 22px)',
             lineHeight: 1.1,
             letterSpacing: '-0.01em',
             fontWeight: 400,
@@ -119,11 +90,7 @@ export function ProductTile({ product }: { product: Product }) {
             opacity: 0.75,
           }}
         >
-          <span>{vol ?? '—'}</span>
-          <Price
-            amount={product.priceRange.maxVariantPrice.amount}
-            currencyCode={product.priceRange.maxVariantPrice.currencyCode}
-          />
+          <ProductPrice {...getDisplayPrice(product)} />
         </div>
       </div>
 

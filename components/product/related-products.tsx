@@ -47,7 +47,7 @@ export async function RelatedProducts({
             opacity: 0.6,
           }}
         >
-          In the same volume
+          Related products
         </h2>
         <Link
           href={seeAllHref}

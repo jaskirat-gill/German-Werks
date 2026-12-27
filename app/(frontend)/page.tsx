@@ -1,31 +1,35 @@
 import { HeroCard } from "components/homepage/hero-card";
 import { Marquee } from "components/homepage/marquee";
+import { ShopByMake } from "components/homepage/shop-by-make";
 import { Atelier } from "components/homepage/atelier";
 import { CatalogueChapter } from "components/homepage/catalogue-chapter";
+import { getProductCounts } from "lib/commerce";
 
 export const metadata = {
   description:
-    "Premium aftermarket carbon fiber and performance automotive parts. By Car Enthusiasts. For Car Enthusiasts.",
+    "Aftermarket exhausts and performance parts for Mercedes-AMG, BMW, Audi, Porsche and McLaren. Based in Greater Vancouver, BC, with free shipping in Canada.",
   openGraph: {
     type: "website",
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const counts = await getProductCounts();
+
   return (
     <div style={{ background: 'var(--color-gw-bone)' }}>
       <HeroCard />
 
-      <Marquee items={["Carbon", "Performance", "Forged", "Bespoke", "OEM+", "Motorsport", "Pre-Preg", "Vancouver"]} />
+      <ShopByMake />
 
-      {/* Chapter 02 — horizontal slide to Categories */}
-      <CatalogueChapter />
+      {/* Horizontal slide to the category cards */}
+      <CatalogueChapter counts={counts} />
 
       {/* Atelier flows straight in */}
-      <Atelier />
+      <Atelier productCount={counts.total} />
 
       <Marquee
-        items={["Now Shipping FW26", "Installer Network", "Custom Programs", "Workshop · Vancouver"]}
+        items={["Downpipes", "Catback Exhausts", "Headers", "Resonator Deletes"]}
         reverse
       />
     </div>

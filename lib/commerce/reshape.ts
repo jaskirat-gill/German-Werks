@@ -38,6 +38,8 @@ export function reshapeProduct(doc: PayloadProduct, filterHidden = true): Produc
     availableForSale: (variant.stock ?? 0) > 0,
     selectedOptions: (variant.selectedOptions ?? []).map(({ name, value }) => ({ name, value })),
     price: toMoney(variant.priceCents),
+    compareAtPrice:
+      (variant.compareAtPriceCents ?? 0) > variant.priceCents ? toMoney(variant.compareAtPriceCents!) : undefined,
   }));
 
   return {

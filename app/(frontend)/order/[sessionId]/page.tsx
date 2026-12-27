@@ -78,6 +78,7 @@ export default async function OrderPage(props: {
           <dl className="mt-6 space-y-2 text-sm">
             {[
               ["Subtotal", order.subtotalCents],
+              ...(order.discountCents ? [["Discount", -order.discountCents]] : []),
               ["Shipping", order.shippingCents],
               ["Tax", order.taxCents],
               ["Total", order.totalCents],

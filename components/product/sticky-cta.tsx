@@ -1,5 +1,5 @@
 import { AddToCart } from 'components/cart/add-to-cart';
-import Price from 'components/price';
+import { SelectedPrice } from 'components/product/selected-price';
 import type { Product } from 'lib/commerce/types';
 
 export function StickyCta({ product }: { product: Product }) {
@@ -34,10 +34,7 @@ export function StickyCta({ product }: { product: Product }) {
               opacity: 0.75,
             }}
           >
-            <Price
-              amount={product.priceRange.maxVariantPrice.amount}
-              currencyCode={product.priceRange.maxVariantPrice.currencyCode}
-            />
+            <SelectedPrice product={product} />
           </div>
         </div>
         <div className="w-[180px]">

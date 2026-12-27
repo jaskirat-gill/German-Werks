@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { fileURLToPath } from "url";
 import "dotenv/config";
 
+import { Affiliates } from "./collections/Affiliates";
 import { Carts } from "./collections/Carts";
 import { Collections } from "./collections/Collections";
 import { Media } from "./collections/Media";
@@ -25,7 +26,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname, "..") },
   },
   serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || undefined,
-  collections: [Users, Media, Products, Collections, Pages, Carts, Orders],
+  collections: [Users, Media, Products, Collections, Pages, Carts, Orders, Affiliates],
   globals: [SiteSettings, ShippingSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

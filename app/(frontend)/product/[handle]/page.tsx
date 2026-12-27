@@ -60,7 +60,7 @@ export default async function ProductPage(props: {
     offers: {
       '@type': 'AggregateOffer',
       availability: product.availableForSale
-        ? 'https://schema.org/InStock'
+        ? 'https://schema.org/MadeToOrder'
         : 'https://schema.org/OutOfStock',
       priceCurrency: product.priceRange.minVariantPrice.currencyCode,
       highPrice: product.priceRange.maxVariantPrice.amount,

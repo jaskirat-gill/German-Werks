@@ -1,42 +1,15 @@
 import { AddToCart } from 'components/cart/add-to-cart';
-import Price from 'components/price';
+import { SelectedPrice } from 'components/product/selected-price';
+import { ChargedInCad } from 'components/region/region-provider';
 import Prose from 'components/prose';
+import Link from 'next/link';
 import type { Product } from 'lib/commerce/types';
 import { VariantSelector } from './variant-selector';
 
-function volNumberFor(product: Product): string | null {
-  const map: Record<string, string> = {
-    'body-aero': 'Vol. 01',
-    'carbon-fibre': 'Vol. 02',
-    'performance': 'Vol. 03',
-  };
-  const tags: string[] = (product as { tags?: string[] }).tags ?? [];
-  for (const tag of tags) {
-    const slug = tag.toLowerCase().replace(/\s+/g, '-');
-    if (map[slug]) return map[slug];
-  }
-  return null;
-}
-
 export function ProductDescription({ product }: { product: Product }) {
-  const vol = volNumberFor(product);
-
   return (
     <div className="flex flex-col gap-6" style={{ color: 'var(--color-gw-bone)' }}>
-      {vol ? (
-        <div
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10.5px',
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            color: 'var(--color-gw-accent)',
-          }}
-        >
-          {vol.toUpperCase()}
-        </div>
-      ) : null}
-
+      
       <h1
         style={{
           fontFamily: 'var(--font-serif)',
@@ -57,10 +30,8 @@ export function ProductDescription({ product }: { product: Product }) {
           textTransform: 'uppercase',
         }}
       >
-        <Price
-          amount={product.priceRange.maxVariantPrice.amount}
-          currencyCode={product.priceRange.maxVariantPrice.currencyCode}
-        />
+        <SelectedPrice product={product} />
+        <ChargedInCad />
       </div>
 
       <div className="mt-2">
@@ -68,6 +39,13 @@ export function ProductDescription({ product }: { product: Product }) {
       </div>
 
       <AddToCart product={product} />
+
+      <p style={{ fontFamily: 'var(--font-mono)', fontSize: 12, lineHeight: 1.7, opacity: 0.75 }}>
+        Made to order. Delivery usually takes 2 to 4 weeks. Warranty against manufacturer defects. All sales final.{' '}
+        <Link href="/shipping-returns" className="underline">
+          Shipping, returns &amp; warranty
+        </Link>
+      </p>
 
       {product.descriptionHtml ? (
         <Prose

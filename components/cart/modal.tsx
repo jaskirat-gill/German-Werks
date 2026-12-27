@@ -22,7 +22,7 @@ type MerchandiseSearchParams = {
   [key: string]: string;
 };
 
-export default function CartModal() {
+export default function CartModal({ affiliateCode = "" }: { affiliateCode?: string }) {
   const { cart, updateCartItem } = useCart();
   const [checkoutError, checkoutAction] = useActionState(
     redirectToCheckout,
@@ -226,7 +226,7 @@ export default function CartModal() {
                     </div>
                     <div className="mb-3 flex items-center justify-between border-b border-gw-charcoal pb-1 pt-1">
                       <p>Shipping</p>
-                      <p className="text-right">Calculated at checkout</p>
+                      <p className="text-right">Free in Canada</p>
                     </div>
                     <div className="mb-3 flex items-center justify-between border-b border-gw-charcoal pb-1 pt-1">
                       <p>Total</p>
@@ -257,6 +257,21 @@ export default function CartModal() {
                         ))}
                       </select>
                     </label>
+                    <label className="mb-3 block text-sm text-gw-muted">
+                      <span className="mb-1 block">Discount code (optional)</span>
+                      <input
+                        name="code"
+                        defaultValue={affiliateCode}
+                        autoComplete="off"
+                        maxLength={30}
+                        className="w-full rounded-md border border-gw-charcoal bg-transparent p-2.5 uppercase text-gw-text"
+                      />
+                      <span className="mt-1 block text-xs">Discounts are taken off at checkout.</span>
+                    </label>
+                    <p className="mb-3 text-xs text-gw-muted">
+                      Made to order, usually delivered in 2 to 4 weeks. All sales final. Warranty against manufacturer defects.{" "}
+                      <a href="/shipping-returns" className="underline">Read the policy</a>
+                    </p>
                     <CheckoutButton />
                     {checkoutError ? (
                       <p className="mt-2 text-center text-sm text-red-400">
@@ -292,7 +307,7 @@ function CheckoutButton() {
 
   return (
     <button
-      className="block w-full rounded-full bg-blue-600 p-3 text-center text-sm font-medium text-white opacity-90 hover:opacity-100"
+      className="block w-full rounded-full bg-gw-accent p-3 text-center text-sm font-medium text-white opacity-90 hover:opacity-100"
       type="submit"
       disabled={pending}
     >

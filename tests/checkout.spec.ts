@@ -1,11 +1,13 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Cart, Product } from "cms/payload-types";
 import { buildLineItems } from "lib/commerce/checkout";
+import { InvalidAffiliateCodeError } from "lib/commerce/affiliates";
 import { createCheckoutSession } from "lib/commerce/create-session";
 import { getClient } from "lib/commerce/payload";
 import { createProduct, resetDatabase } from "./helpers";
 
 const create = vi.fn();
+const couponCreate = vi.fn();
 const taxRates = {
   list: () =>
     (async function* () {
@@ -14,7 +16,7 @@ const taxRates = {
     })(),
 };
 vi.mock("lib/stripe", () => ({
-  getStripe: () => ({ checkout: { sessions: { create } }, taxRates }),
+  getStripe: () => ({ checkout: { sessions: { create } }, coupons: { create: couponCreate }, taxRates }),
 }));
 
 type Line = NonNullable<Cart["lines"]>[number];
@@ -85,6 +87,53 @@ describe("createCheckoutSession", () => {
   it("refuses to create a session when the province has no tax rate", async () => {
     create.mockClear();
     await expect(createCheckoutSession("any-cart", "ON")).rejects.toThrow(/No active Stripe tax rate for ON/);
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("affiliate codes", () => {
+  const coupons = vi.fn();
+  let cartId: string;
+  let affiliateId: string;
+
+  beforeAll(async () => {
+    const payload = await resetDatabase();
+    const created = await createProduct(5, 100000);
+    const cart = await payload.create({
+      collection: "carts",
+      data: { lines: [{ product: created.id, variantId: created.variants![0]!.id!, quantity: 1 }] },
+    });
+    cartId = cart.id;
+    const affiliate = await payload.create({
+      collection: "affiliates",
+      data: { name: "Sam", code: " sam10 ", discountPercent: 10, commissionPercent: 5, active: true },
+    });
+    affiliateId = affiliate.id;
+    expect(affiliate.code).toBe("SAM10");
+    await payload.create({
+      collection: "affiliates",
+      data: { name: "Old", code: "OLD", discountPercent: 10, commissionPercent: 5, active: false },
+    });
+    couponCreate.mockImplementation(coupons);
+  });
+
+  it("applies the discount and records the affiliate, whatever case the code is typed in", async () => {
+    create.mockClear();
+    await createCheckoutSession(cartId, "BC", "sam10");
+    const args = create.mock.calls[0]![0];
+    expect(args.discounts).toEqual([{ coupon: "gw-affiliate-10" }]);
+    expect(args.metadata).toMatchObject({ affiliateId, affiliateCode: "SAM10", commissionPercent: "5" });
+  });
+
+  it("reuses the coupon when it already exists in Stripe", async () => {
+    coupons.mockRejectedValueOnce(Object.assign(new Error("exists"), { code: "resource_already_exists" }));
+    await expect(createCheckoutSession(cartId, "BC", "SAM10")).resolves.toBeTruthy();
+  });
+
+  it("rejects unknown and switched-off codes", async () => {
+    create.mockClear();
+    await expect(createCheckoutSession(cartId, "BC", "NOPE")).rejects.toThrow(InvalidAffiliateCodeError);
+    await expect(createCheckoutSession(cartId, "BC", "OLD")).rejects.toThrow(InvalidAffiliateCodeError);
     expect(create).not.toHaveBeenCalled();
   });
 });

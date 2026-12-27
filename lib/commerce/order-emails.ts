@@ -20,7 +20,7 @@ function summaryHtml(order: Order) {
     )
     .join("");
   return `<table cellpadding="6">${rows}</table>
-<p>Subtotal ${money(order, order.subtotalCents)}<br>Shipping ${money(order, order.shippingCents)}<br>Tax ${money(order, order.taxCents)}<br><strong>Total ${money(order, order.totalCents)}</strong></p>`;
+<p>Subtotal ${money(order, order.subtotalCents)}${order.discountCents ? `<br>Discount -${money(order, order.discountCents)}` : ""}<br>Shipping ${money(order, order.shippingCents)}<br>Tax ${money(order, order.taxCents)}<br><strong>Total ${money(order, order.totalCents)}</strong></p>`;
 }
 
 const siteName = () => process.env.SITE_NAME || "German Werks";

@@ -8,6 +8,8 @@ import {
   updateCart,
 } from "lib/commerce";
 import { createCheckoutSession } from "lib/commerce/create-session";
+import { normalizeAffiliateCode } from "lib/commerce/affiliate-code";
+import { InvalidAffiliateCodeError } from "lib/commerce/affiliates";
 import { findProvince } from "lib/commerce/provinces";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -126,8 +128,13 @@ export async function redirectToCheckout(
 
   try {
     if (!cartId) throw new Error("Cart is empty");
-    url = await createCheckoutSession(cartId, province.code);
+    url = await createCheckoutSession(
+      cartId,
+      province.code,
+      normalizeAffiliateCode(formData.get("code")) || undefined,
+    );
   } catch (e) {
+    if (e instanceof InvalidAffiliateCodeError) return "That code is not valid. Check it, or clear it to continue.";
     console.error("Checkout failed:", e);
     return "Checkout is unavailable right now. Please try again shortly.";
   }

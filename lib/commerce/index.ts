@@ -124,6 +124,25 @@ export async function getCollectionProducts({
   return findProducts({ collections: { equals: doc.id } }, sortKey, reverse);
 }
 
+/** Live product counts for the homepage: overall and per collection handle. */
+export async function getProductCounts() {
+  const payload = await getClient();
+  const [{ totalDocs: total }, { docs }] = await Promise.all([
+    payload.count({ collection: "products" }),
+    payload.find({ collection: "collections", pagination: false, depth: 0 }),
+  ]);
+  const entries = await Promise.all(
+    docs.map(async ({ id, handle }) => {
+      const { totalDocs } = await payload.count({
+        collection: "products",
+        where: { collections: { equals: id } },
+      });
+      return [handle, totalDocs] as const;
+    }),
+  );
+  return { total, byCollection: Object.fromEntries(entries) as Record<string, number> };
+}
+
 export async function getMenu(handle: "navbar" | "footer"): Promise<Menu[]> {
   const payload = await getClient();
   const settings = await payload.findGlobal({ slug: "site-settings" });
@@ -252,7 +271,7 @@ export async function addToCart(
 
     const existing = rows.find((row) => row.variantId === merchandiseId);
     const nextQuantity = Math.min((existing?.quantity ?? 0) + quantity, variant.stock ?? 0);
-    if (nextQuantity < 1) throw new Error("Out of stock");
+    if (nextQuantity < 1) throw new Error("Unavailable");
 
     if (existing) existing.quantity = nextQuantity;
     else rows.push({ id: undefined, product: product.id, variantId: merchandiseId, quantity: nextQuantity });

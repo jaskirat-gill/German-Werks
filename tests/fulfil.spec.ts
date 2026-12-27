@@ -75,4 +75,19 @@ describe("fulfilCheckoutSession", () => {
     expect(result?.order.taxProvince).toBe("AB");
     expect(result?.order.taxMismatch).toBe(true);
   });
+
+  it("records the affiliate and the commission owed on the discounted parts total", async () => {
+    const affiliate = await payload.create({
+      collection: "affiliates",
+      data: { name: "Sam", code: "SAM10", discountPercent: 10, commissionPercent: 5, active: true },
+    });
+    const { retrieve, stripe } = await setup("cs_test_affiliate");
+    const session = await retrieve();
+    session.total_details.amount_discount = 2400;
+    Object.assign(session.metadata, { affiliateId: affiliate.id, affiliateCode: "SAM10", commissionPercent: "5" });
+    retrieve.mockResolvedValue(session);
+
+    const order = (await fulfilCheckoutSession("cs_test_affiliate", { stripe }))!.order;
+    expect(order).toMatchObject({ affiliateCode: "SAM10", discountCents: 2400, commissionCents: 1080, commissionPaid: false });
+  });
 });

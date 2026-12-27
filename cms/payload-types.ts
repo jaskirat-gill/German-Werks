@@ -74,12 +74,17 @@ export interface Config {
     pages: Page;
     carts: Cart;
     orders: Order;
+    affiliates: Affiliate;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    affiliates: {
+      orders: 'orders';
+    };
+  };
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -88,6 +93,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    affiliates: AffiliatesSelect<false> | AffiliatesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -236,6 +242,9 @@ export interface Product {
         priceCents: number;
         compareAtPriceCents?: number | null;
         sku?: string | null;
+        /**
+         * How many can still be ordered. Customers never see this. At 0 the part shows as unavailable.
+         */
         stock: number;
         id?: string | null;
       }[]
@@ -347,14 +356,58 @@ export interface Order {
       }[]
     | null;
   subtotalCents: number;
+  discountCents?: number | null;
   shippingCents: number;
   taxCents: number;
   totalCents: number;
   currency?: string | null;
   total?: string | null;
   status: 'paid' | 'shipped' | 'completed' | 'cancelled';
+  affiliate?: (string | null) | Affiliate;
+  affiliateCode?: string | null;
+  commissionCents?: number | null;
+  commission?: string | null;
+  /**
+   * Tick once you have paid the affiliate. Do not pay on cancelled orders.
+   */
+  commissionPaid?: boolean | null;
   trackingNumber?: string | null;
   shippedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Sales affiliates. Each one shares their code, or the link https://germanwerks.ca/?ref=THEIRCODE.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "affiliates".
+ */
+export interface Affiliate {
+  id: string;
+  name: string;
+  email?: string | null;
+  /**
+   * What customers type in the cart. Saved in capitals.
+   */
+  code: string;
+  /**
+   * Taken off the customer's parts. Use 0 to track sales without a discount.
+   */
+  discountPercent: number;
+  /**
+   * The affiliate's share of the discounted parts total, before tax and shipping.
+   */
+  commissionPercent: number;
+  /**
+   * Untick to stop the code working.
+   */
+  active?: boolean | null;
+  notes?: string | null;
+  orders?: {
+    docs?: (string | Order)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -409,6 +462,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: string | Order;
+      } | null)
+    | ({
+        relationTo: 'affiliates';
+        value: string | Affiliate;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -631,14 +688,36 @@ export interface OrdersSelect<T extends boolean = true> {
         id?: T;
       };
   subtotalCents?: T;
+  discountCents?: T;
   shippingCents?: T;
   taxCents?: T;
   totalCents?: T;
   currency?: T;
   total?: T;
   status?: T;
+  affiliate?: T;
+  affiliateCode?: T;
+  commissionCents?: T;
+  commission?: T;
+  commissionPaid?: T;
   trackingNumber?: T;
   shippedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "affiliates_select".
+ */
+export interface AffiliatesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  code?: T;
+  discountPercent?: T;
+  commissionPercent?: T;
+  active?: T;
+  notes?: T;
+  orders?: T;
   updatedAt?: T;
   createdAt?: T;
 }

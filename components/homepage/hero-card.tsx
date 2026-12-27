@@ -4,18 +4,9 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type MotionValue, motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { GWCrest } from 'components/layout/gw-crest';
+import { ByRegion } from 'components/region/region-provider';
 
-function useClock() {
-  const [t, setT] = useState(() => new Date());
-  useEffect(() => {
-    const i = setInterval(() => setT(new Date()), 1000);
-    return () => clearInterval(i);
-  }, []);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
-}
-
-function CertPlate({
+function SpecPlate({
   plateTranslateY,
   plateRotate,
 }: {
@@ -103,33 +94,33 @@ function CertPlate({
         />
 
         <div className="relative z-[2] flex justify-between border-b pb-1.5" style={{ borderColor: 'rgba(10,10,9,0.22)', fontSize: '8.5px', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-          <span>Cert. of Authenticity</span>
-          <span className="font-semibold">Nº 0247 / 1000</span>
+          <span>German Werks</span>
+          <span className="font-semibold"><ByRegion canada="Canada" elsewhere="GW" /></span>
         </div>
         <div className="relative z-[2] grid place-items-center py-1.5" style={{ color: 'var(--color-gw-ink)', transform: 'translateZ(20px)' }}>
           <GWCrest size={140} />
         </div>
         <div className="relative z-[2] grid grid-cols-2 gap-x-3.5 gap-y-2 border-t pt-2.5" style={{ borderColor: 'rgba(10,10,9,0.18)', fontSize: '8px', letterSpacing: '0.1em' }}>
           <div className="flex flex-col gap-0.5">
-            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Volume</span>
-            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>FW · 26</strong>
+            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Category</span>
+            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Exhaust</strong>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Material</span>
-            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Pre-Preg 2×2</strong>
+            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Range</span>
+            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Downpipes</strong>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Origin</span>
-            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Stuttgart → YVR</strong>
+            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Fitment</span>
+            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>By VIN</strong>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Hand</span>
-            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>J. Gill</strong>
+            <span style={{ textTransform: 'uppercase', opacity: 0.55, letterSpacing: '0.16em' }}>Shipping</span>
+            <strong style={{ fontWeight: 500, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase' }}><ByRegion canada="Free in Canada" elsewhere="Canada only" /></strong>
           </div>
         </div>
         <div className="relative z-[2] flex items-center justify-between border-t pt-2.5" style={{ borderColor: 'rgba(10,10,9,0.22)', fontSize: '8.5px', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-          <span>Numbered · Signed</span>
-          <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 22, letterSpacing: '-0.04em', textTransform: 'none', lineHeight: 1, color: 'var(--color-gw-accent)', transform: 'rotate(-4deg) translateZ(12px)', display: 'inline-block' }}>J. G.</span>
+          <span>Performance Parts</span>
+          <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 22, letterSpacing: '-0.04em', textTransform: 'none', lineHeight: 1, color: 'var(--color-gw-accent)', transform: 'rotate(-4deg) translateZ(12px)', display: 'inline-block' }}>GW.</span>
         </div>
       </motion.div>
     </motion.div>
@@ -138,7 +129,6 @@ function CertPlate({
 
 export function HeroCard() {
   const [revealed, setRevealed] = useState(false);
-  const clock = useClock();
 
   const { scrollY } = useScroll();
   const bgTranslateY = useTransform(scrollY, [0, 1000], [0, 450]);
@@ -160,7 +150,7 @@ export function HeroCard() {
       <motion.div
         className="absolute inset-0"
         style={{
-          backgroundImage: 'url("/hero-car.png")',
+          backgroundImage: 'url("/hero-car.webp")',
           backgroundSize: 'cover',
           backgroundPosition: 'center 60%',
           filter: 'grayscale(1) contrast(1.1) brightness(0.7)',
@@ -198,17 +188,17 @@ export function HeroCard() {
         <div className="absolute inset-0 flex flex-col p-[18px] sm:p-[22px_26px] lg:p-[26px_30px]">
           {/* Top bar */}
           <div className="hidden items-center justify-between sm:flex" style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--color-gw-ink)' }}>
-            <span>By enthusiasts, for enthusiasts <sup style={{ opacity: 0.5 }}>©</sup></span>
-            <span style={{ opacity: 0.6 }}>Index / 01 — Manifest</span>
+            <span>German Werks</span>
+            <span style={{ opacity: 0.6 }}>Downpipes · Catbacks · Headers</span>
             <span className="inline-flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full animate-[pulse-dot_1.6s_infinite]" style={{ background: 'var(--color-gw-accent)' }} />
-              Open · Now Shipping FW26
+              <ByRegion canada="🍁 Proudly Canadian · Free shipping" elsewhere="Performance parts" />
             </span>
           </div>
 
           {/* Mobile top line */}
           <div className="flex items-center justify-center sm:hidden" style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--color-gw-ink)', opacity: 0.6 }}>
-            Index / 01 — Manifest
+            <ByRegion canada="🍁 Proudly Canadian · Free shipping" elsewhere="Downpipes · Catbacks · Headers" />
           </div>
 
           {/* Middle - Title + Cert plate */}
@@ -218,28 +208,27 @@ export function HeroCard() {
               style={{
                 fontFamily: 'var(--font-serif)',
                 fontWeight: 500,
-                fontSize: 'clamp(34px, 9.5vw, 160px)',
+                fontSize: 'clamp(34px, 8vw, 118px)',
                 lineHeight: 0.86,
                 letterSpacing: '-0.035em',
                 color: 'var(--color-gw-ink)',
               }}
             >
               <span className="line block overflow-hidden pb-[0.05em]">
-                <span>An obsession,</span>
+                <span>You earned</span>
               </span>
               <span className="line block overflow-hidden pb-[0.05em]">
                 <span>
-                  <em className="not-italic" style={{ fontStyle: 'italic', fontWeight: 400, color: 'var(--color-gw-accent)' }}>formalised</em>
-                  <sup style={{ fontFamily: 'var(--font-mono)', fontSize: '0.13em', fontWeight: 400, letterSpacing: '0.1em', verticalAlign: 'top', marginLeft: '0.1em', color: 'var(--color-gw-ink)', opacity: 0.55, textTransform: 'uppercase', fontStyle: 'normal' }}>°01</sup>
+                  <em className="not-italic" style={{ fontStyle: 'italic', fontWeight: 400, color: 'var(--color-gw-accent)' }}>the car.</em>
                 </span>
               </span>
               <span className="line block overflow-hidden pb-[0.05em]">
-                <span>in carbon.</span>
+                <span>Now make it yours.</span>
               </span>
             </h1>
 
-            {/* Certificate of Authenticity — 3D tilt parallax, hidden on small+medium */}
-            <CertPlate plateTranslateY={plateTranslateY} plateRotate={plateRotate} />
+            {/* Brand plate — 3D tilt parallax, hidden on small+medium */}
+            <SpecPlate plateTranslateY={plateTranslateY} plateRotate={plateRotate} />
           </div>
 
           {/* Bottom bar */}
@@ -248,10 +237,10 @@ export function HeroCard() {
             <Link href="/search" className="hero-cta group inline-flex items-center gap-3">
               <span className="relative inline-block overflow-hidden" style={{ height: '1.4em', lineHeight: '1.4em' }}>
                 <span className="hero-cta-text-default block transition-transform duration-400 ease-[cubic-bezier(.4,0,.2,1)] group-hover:-translate-y-full">
-                  Explore the Collection
+                  Shop the parts
                 </span>
                 <span className="hero-cta-text-hover block transition-transform duration-400 ease-[cubic-bezier(.4,0,.2,1)] group-hover:-translate-y-full" style={{ color: 'var(--color-gw-accent)' }}>
-                  Explore the Collection
+                  Shop the parts
                 </span>
               </span>
               <span className="hero-cta-arrow grid h-[22px] w-[22px] place-items-center rounded-full transition-all duration-300 group-hover:scale-110 group-hover:translate-x-0.5" style={{ background: 'var(--color-gw-ink)', color: 'var(--color-gw-bone)' }}>
@@ -261,8 +250,8 @@ export function HeroCard() {
               </span>
               <span className="hero-cta-rule" />
             </Link>
-            <span className="hidden sm:inline" style={{ opacity: 0.55 }}>Vancouver, BC</span>
-            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{clock} PST</span>
+            <span className="hidden sm:inline" style={{ opacity: 0.55 }}><ByRegion canada="Surrey, BC" elsewhere="Performance parts" /></span>
+            <span>Fitment checked by VIN</span>
           </div>
         </div>
       </motion.div>
@@ -270,12 +259,10 @@ export function HeroCard() {
 
       {/* Bottom rails — desktop only */}
       <div className="absolute bottom-6 left-5 z-[5] hidden flex-col gap-1.5 sm:flex sm:bottom-9 sm:left-9" style={{ color: 'var(--color-gw-bone)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
-        <span style={{ opacity: 0.55 }}>Reel · 2026</span>
         <span>Scroll ↓</span>
       </div>
       <div className="absolute bottom-9 right-9 z-[5] hidden flex-col gap-1.5 text-right sm:flex" style={{ color: 'var(--color-gw-bone)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
-        <span style={{ opacity: 0.55 }}>49.180° N · 122.922° W</span>
-        <span>BC · 12°C · LIGHT RAIN</span>
+        <span><ByRegion canada="Surrey, BC" elsewhere="Performance parts" /></span>
       </div>
 
       {/* Mobile-only scroll cue */}

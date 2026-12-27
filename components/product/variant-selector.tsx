@@ -91,7 +91,7 @@ export function VariantSelector({
                 formAction={() => updateOption(optionNameLowerCase, value)}
                 aria-disabled={!isAvailableForSale}
                 disabled={!isAvailableForSale}
-                title={`${option.name} ${value}${!isAvailableForSale ? ' (Out of Stock)' : ''}`}
+                title={`${option.name} ${value}${!isAvailableForSale ? ' (Unavailable)' : ''}`}
                 className={clsx(
                   'rounded-full px-4 py-2 transition-all',
                   isActive && 'bg-gw-bone text-gw-ink',

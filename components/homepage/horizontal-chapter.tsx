@@ -54,7 +54,7 @@ export function HorizontalChapter({
             <motion.div
               className="pointer-events-none absolute inset-0 z-[1]"
               style={{
-                backgroundImage: 'url("/hero-car.png")',
+                backgroundImage: 'url("/hero-car.webp")',
                 backgroundSize: 'cover',
                 backgroundPosition: 'center 65%',
                 filter: 'grayscale(1) contrast(1.2) brightness(0.5)',

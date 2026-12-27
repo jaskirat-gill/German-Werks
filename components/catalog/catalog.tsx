@@ -3,23 +3,28 @@ import type { Product } from 'lib/commerce/types';
 import { ProductTile } from './product-tile';
 import { FilterBar } from './filter-bar';
 import Link from 'next/link';
+import { countLabel } from 'components/homepage/category-list';
+import { MAKES } from 'components/homepage/shop-by-make';
 
 export async function Catalog({
   products,
   activeCollectionHandle,
   activeCollectionTitle,
+  searchValue,
 }: {
   products: Product[];
   activeCollectionHandle: string | null;
   activeCollectionTitle: string | null;
+  searchValue?: string;
 }) {
+  const make = MAKES.find((m) => m.query.toLowerCase() === searchValue?.toLowerCase())?.name;
   const collections = (await getCollections()).filter(
     (c) => c.handle !== '' && !c.handle.startsWith('hidden-'),
   );
 
   const subtitle = activeCollectionTitle
-    ? `${activeCollectionTitle} · ${products.length} pieces`
-    : `Three volumes · ${products.length} pieces`;
+    ? `${activeCollectionTitle} · ${countLabel(products.length)}`
+    : countLabel(products.length);
 
   return (
     <section
@@ -39,8 +44,7 @@ export async function Catalog({
             opacity: 0.6,
           }}
         >
-          <span>Index — 03</span>
-          <strong className="mt-1.5 block text-[13px] font-medium" style={{ opacity: 1 }}>
+                    <strong className="mt-1.5 block text-[13px] font-medium" style={{ opacity: 1 }}>
             The Catalog
           </strong>
         </div>
@@ -92,7 +96,7 @@ export async function Catalog({
               fontWeight: 400,
             }}
           >
-            No pieces match.
+            {make ? `No ${make} parts listed yet.` : 'No products found.'}
           </p>
           <p
             style={{
@@ -103,8 +107,17 @@ export async function Catalog({
               opacity: 0.55,
             }}
           >
-            Try a different volume
+            {make ? 'Send us your model, year and VIN' : 'Try a different category'}
           </p>
+          {make ? (
+            <a
+              href={`mailto:germanwerks604@gmail.com?subject=${encodeURIComponent(`${make} parts request`)}&body=${encodeURIComponent('Model and year:\nVIN:\nWhat I am looking for:\n')}`}
+              className="mt-2 inline-block rounded-full bg-gw-bone px-6 py-3 text-gw-ink"
+              style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', letterSpacing: '0.18em', textTransform: 'uppercase' }}
+            >
+              Ask about {make} parts
+            </a>
+          ) : null}
           <Link
             href="/search"
             className="mt-2 inline-block rounded-full border px-6 py-3 transition-colors hover:bg-gw-bone hover:text-gw-ink"
@@ -116,7 +129,7 @@ export async function Catalog({
               borderColor: 'rgba(239, 234, 226, 0.4)',
             }}
           >
-            See all pieces →
+            See all products →
           </Link>
         </div>
       ) : (

@@ -1,5 +1,6 @@
 'use client';
 
+import { ByRegion } from 'components/region/region-provider';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
@@ -58,18 +59,17 @@ export function EditorialFooter() {
 
       {/* Grid */}
       <motion.div
-        className="grid grid-cols-1 gap-8 border-t py-10 sm:grid-cols-2 sm:gap-10"
+        className="grid grid-cols-1 gap-8 border-t py-10 sm:grid-cols-3 sm:gap-10"
         style={{ borderColor: 'rgba(255,255,255,0.12)', y: gridY, opacity: gridOpacity }}
       >
         <div>
           <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 500, opacity: 0.55, marginBottom: 16 }}>Shop</h4>
           <ul className="flex flex-col gap-2.5" style={{ fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em' }}>
-            <li><Link href="/search" className="transition-opacity hover:opacity-60">Body &amp; Aero</Link></li>
-            <li><Link href="/search" className="transition-opacity hover:opacity-60">Carbon Fibre</Link></li>
-            <li><Link href="/search" className="transition-opacity hover:opacity-60">Performance</Link></li>
-            <li><Link href="/search" className="transition-opacity hover:opacity-60">Wheels &amp; Suspension</Link></li>
-            <li><Link href="/search" className="transition-opacity hover:opacity-60">Exhaust</Link></li>
-            <li><Link href="/search" className="transition-opacity hover:opacity-60">Interior</Link></li>
+            <li><Link href="/search" className="transition-opacity hover:opacity-60">All products</Link></li>
+            <li><Link href="/search/performance" className="transition-opacity hover:opacity-60">Exhaust &amp; Performance</Link></li>
+            <li><Link href="/about" className="transition-opacity hover:opacity-60">About</Link></li>
+            <li><Link href="/shipping-returns" className="transition-opacity hover:opacity-60">Shipping, Returns &amp; Warranty</Link></li>
+            <li><Link href="/privacy" className="transition-opacity hover:opacity-60">Privacy</Link></li>
           </ul>
         </div>
         <div>
@@ -77,6 +77,13 @@ export function EditorialFooter() {
           <ul className="flex flex-col gap-2.5" style={{ fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.04em' }}>
             <li><a href="mailto:germanwerks604@gmail.com" className="transition-opacity hover:opacity-60">germanwerks604@gmail.com</a></li>
           </ul>
+        </div>
+        <div>
+          <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 500, opacity: 0.55, marginBottom: 16 }}>Sister Company</h4>
+          <a href="https://ueforged.com" target="_blank" rel="noopener noreferrer" className="block transition-opacity hover:opacity-60" style={{ fontFamily: 'var(--font-mono)', fontSize: 12, lineHeight: 1.7, letterSpacing: '0.04em' }}>
+            UEForged ↗
+            <span className="block" style={{ opacity: 0.6 }}>Looking for wheels? Visit UEForged for custom forged wheels.</span>
+          </a>
         </div>
       </motion.div>
 
@@ -92,8 +99,8 @@ export function EditorialFooter() {
           opacity: 0.55,
         }}
       >
-        <span>© 2026 German Werks Manufacturing Inc.</span>
-        <span>Vancouver, BC</span>
+        <span>© 2026 German Werks</span>
+        <ByRegion canada={<span>🍁 Canadian company · Surrey, BC</span>} />
         <a href="https://jaskiratgill.ca" target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-100">Designed by Jaskirat Gill</a>
       </div>
     </footer>

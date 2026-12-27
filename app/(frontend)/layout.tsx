@@ -4,6 +4,9 @@ import { EditorialFooter } from "components/layout/editorial-footer";
 import { EditorialNavbar } from "components/layout/editorial-navbar";
 import { Bodoni_Moda, JetBrains_Mono } from "next/font/google";
 import { getCart } from "lib/commerce";
+import { getCadRates, guessRegion, languagesFromHeader } from "lib/currency";
+import { headers } from "next/headers";
+import { RegionProvider } from "components/region/region-provider";
 import { ReactNode } from "react";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -30,7 +33,7 @@ export const metadata = {
     default: SITE_NAME!,
     template: `%s | ${SITE_NAME}`,
   },
-  description: 'Premium aftermarket carbon fiber and performance automotive parts. By Car Enthusiasts. For Car Enthusiasts.',
+  description: 'Aftermarket exhausts and performance parts for Mercedes-AMG, BMW, Audi, Porsche and McLaren. Based in Greater Vancouver, BC, with free shipping in Canada.',
   robots: {
     follow: true,
     index: true,
@@ -43,10 +46,13 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const cart = getCart();
+  const [rates, requestHeaders] = await Promise.all([getCadRates(), headers()]);
+  const region = guessRegion(undefined, languagesFromHeader(requestHeaders.get('accept-language')));
 
   return (
     <html lang="en" className={`${bodoniModa.variable} ${jetbrainsMono.variable}`}>
       <body>
+        <RegionProvider rates={rates} initial={region}>
         <CartProvider cartPromise={cart}>
           <EditorialNavbar />
           <main>
@@ -57,6 +63,7 @@ export default async function RootLayout({
             <Toaster closeButton />
           </main>
         </CartProvider>
+        </RegionProvider>
       </body>
     </html>
   );

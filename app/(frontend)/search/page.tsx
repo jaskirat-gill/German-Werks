@@ -4,7 +4,7 @@ import { getProducts } from 'lib/commerce';
 
 export const metadata = {
   title: 'Catalog',
-  description: 'Browse the full catalog of German Werks pieces.',
+  description: 'Browse downpipes, catback exhausts and performance parts from German Werks.',
 };
 
 export default async function SearchPage(props: {
@@ -18,6 +18,6 @@ export default async function SearchPage(props: {
   const products = await getProducts({ sortKey, reverse, query: searchValue });
 
   return (
-    <Catalog products={products} activeCollectionHandle={null} activeCollectionTitle={null} />
+    <Catalog products={products} activeCollectionHandle={null} activeCollectionTitle={null} searchValue={searchValue} />
   );
 }

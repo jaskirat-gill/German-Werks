@@ -105,6 +105,8 @@ export type ProductVariant = {
     value: string;
   }[];
   price: Money;
+  /** Regular price, set only when the variant is on sale. */
+  compareAtPrice?: Money;
 };
 
 export type SEO = {

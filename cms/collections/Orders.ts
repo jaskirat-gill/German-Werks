@@ -72,6 +72,7 @@ export const Orders: CollectionConfig = {
       ],
     },
     { name: "subtotalCents", type: "number", required: true, admin: { readOnly: true } },
+    { name: "discountCents", type: "number", defaultValue: 0, admin: { readOnly: true } },
     { name: "shippingCents", type: "number", required: true, admin: { readOnly: true } },
     { name: "taxCents", type: "number", required: true, admin: { readOnly: true } },
     { name: "totalCents", type: "number", required: true, admin: { readOnly: true } },
@@ -92,6 +93,33 @@ export const Orders: CollectionConfig = {
       defaultValue: "paid",
       options: ["paid", "shipped", "completed", "cancelled"],
       admin: { position: "sidebar" },
+    },
+    { name: "affiliate", type: "relationship", relationTo: "affiliates", index: true, admin: { position: "sidebar", readOnly: true } },
+    { name: "affiliateCode", type: "text", admin: { position: "sidebar", readOnly: true, condition: (data) => Boolean(data?.affiliateCode) } },
+    { name: "commissionCents", type: "number", admin: { hidden: true } },
+    {
+      name: "commission",
+      type: "text",
+      virtual: true,
+      admin: { position: "sidebar", readOnly: true, condition: (data) => Boolean(data?.affiliateCode) },
+      hooks: {
+        afterRead: [
+          ({ siblingData }) =>
+            siblingData.commissionCents == null
+              ? undefined
+              : formatCents(siblingData.commissionCents, (siblingData.currency ?? "cad").toUpperCase()),
+        ],
+      },
+    },
+    {
+      name: "commissionPaid",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description: "Tick once you have paid the affiliate. Do not pay on cancelled orders.",
+        condition: (data) => Boolean(data?.affiliateCode),
+      },
     },
     { name: "trackingNumber", type: "text", admin: { position: "sidebar" } },
     { name: "shippedAt", type: "date", admin: { position: "sidebar", readOnly: true, date: { pickerAppearance: "dayAndTime" } } },

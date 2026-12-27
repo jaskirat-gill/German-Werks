@@ -1,5 +1,6 @@
 "use client";
 
+import { ByRegion } from 'components/region/region-provider';
 import { Dialog, Transition } from "@headlessui/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -102,7 +103,7 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
               {/* Links */}
               <nav className="flex flex-1 flex-col gap-1 px-5">
                 {[
-                  { title: 'Index', path: '/' },
+                  { title: 'Home', path: '/' },
                   ...menu,
                   { title: 'Catalog', path: '/search' },
                 ].map((item) => (
@@ -137,8 +138,8 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
                   opacity: 0.55,
                 }}
               >
-                <span>Vancouver · BC</span>
-                <span>49.18°N · 122.92°W</span>
+                <ByRegion canada={<span>🍁 Proudly Canadian</span>} elsewhere={<span>German Werks</span>} />
+                <ByRegion canada={<span>Free shipping in Canada</span>} />
               </div>
             </Dialog.Panel>
           </Transition.Child>
